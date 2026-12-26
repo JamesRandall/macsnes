@@ -1,0 +1,58 @@
+{
+  "name": "macsnes-debug",
+  "displayName": "MacSNES: SNES debugger",
+  "description": "Debug SNES programs on MacSNES: breakpoints in your source, stepping forwards and backwards, registers, memory, disassembly and watchpoints.",
+  "version": "0.1.0",
+  "publisher": "AcornPlayground",
+  "license": "GPL-3.0-or-later",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Debuggers"],
+  "keywords": ["snes", "super nintendo", "super famicom", "65816", "emulator"],
+  "main": "./extension.js",
+  "activationEvents": ["onDebugResolve:macsnes", "onDebugDynamicConfigurations:macsnes"],
+  "contributes": {
+    "configuration": {
+      "title": "MacSNES",
+      "properties": {
+        "macsnes.server": {
+          "type": "string",
+          "default": "",
+          "description": "Where macsnes-mcp is. Leave it empty to use the one in MacSNES, wherever the app is."
+        }
+      }
+    },
+    "breakpoints": [{ "language": "asm" }, { "language": "ca65" }, { "language": "65816" }, { "language": "65816-assembly" }, { "language": "c" }],
+    "debuggers": [
+      {
+        "type": "macsnes",
+        "label": "MacSNES (SNES)",
+        "configurationAttributes": {
+          "launch": {
+            "required": ["program"],
+            "properties": {
+              "program": { "type": "string", "description": "What to run: 65816 source for MacSNES's own assembler, or a ROM." },
+              "symbols": { "type": "string", "description": "For a ROM: a .dbg from ca65 (with your source lines), or a .sym from WLA DX or Asar." },
+              "region": { "type": "string", "enum": ["auto", "ntsc", "pal"], "default": "auto", "description": "Which console: the one the cartridge was made for, or one you choose." },
+              "stopOnEntry": { "type": "boolean", "default": false, "description": "Stop at the program's first instruction." },
+              "window": { "type": "boolean", "default": true, "description": "Run in the MacSNES window. Otherwise in a hidden console." }
+            }
+          },
+          "attach": {
+            "properties": {
+              "symbols": { "type": "string", "description": "A .dbg or .sym file to take names and lines from." },
+              "stopOnEntry": { "type": "boolean", "default": false, "description": "Stop as soon as it's attached." }
+            }
+          }
+        },
+        "initialConfigurations": [
+          { "type": "macsnes", "request": "launch", "name": "Run on MacSNES", "program": "${workspaceFolder}/main.asm" }
+        ],
+        "configurationSnippets": [
+          { "label": "MacSNES: Run 65816 source", "body": { "type": "macsnes", "request": "launch", "name": "Run on MacSNES", "program": "^\"\\${workspaceFolder}/${1:main.asm}\"" } },
+          { "label": "MacSNES: Run a ROM, with symbols", "body": { "type": "macsnes", "request": "launch", "name": "Run the ROM on MacSNES", "program": "^\"\\${workspaceFolder}/${1:build/game.sfc}\"", "symbols": "^\"\\${workspaceFolder}/${2:build/game.dbg}\"" } },
+          { "label": "MacSNES: Attach to the console in the window", "body": { "type": "macsnes", "request": "attach", "name": "Attach to MacSNES" } }
+        ]
+      }
+    ]
+  }
+}

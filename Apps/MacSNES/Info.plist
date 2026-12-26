@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>MacSNES</string>
+    <key>CFBundleIdentifier</key><string>com.accidentalfish.macsnes</string>
+    <key>CFBundleName</key><string>MacSNES</string>
+    <key>CFBundleDisplayName</key><string>MacSNES</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleIconName</key><string>AppIcon</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.entertainment</string>
+    <key>LSSupportsGameMode</key><true/>
+    <key>GCSupportsControllerUserInteraction</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSHumanReadableCopyright</key><string>Games are not included; use cartridges you own.</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>MacSNES Save State</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Owner</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macsnes.state</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Super Nintendo ROM</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Default</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macsnes.rom</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>65816 Source</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>public.assembly-source</string><string>com.accidentalfish.macsnes.source</string></array>
+        </dict>
+    </array>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macsnes.state</string>
+            <key>UTTypeDescription</key><string>MacSNES Save State</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict><key>public.filename-extension</key><array><string>macsnesstate</string></array></dict>
+        </dict>
+    </array>
+    <key>UTImportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macsnes.rom</string>
+            <key>UTTypeDescription</key><string>Super Nintendo ROM</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict><key>public.filename-extension</key><array><string>sfc</string><string>smc</string><string>fig</string><string>swc</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macsnes.source</string>
+            <key>UTTypeDescription</key><string>65816 Source</string>
+            <key>UTTypeConformsTo</key><array><string>public.source-code</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict><key>public.filename-extension</key><array><string>asm</string><string>65s</string></array></dict>
+        </dict>
+    </array>
+</dict>
+</plist>

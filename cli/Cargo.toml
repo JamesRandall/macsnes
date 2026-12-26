@@ -1,0 +1,14 @@
+[package]
+name = "macsnes-cli"
+description = "A headless Super Nintendo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "macsnes-cli"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+snes-core = { path = "../core" }

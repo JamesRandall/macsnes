@@ -1,0 +1,13 @@
+[package]
+name = "snes-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "snes"
+crate-type = ["staticlib"]
+
+[dependencies]
+snes-core = { path = "../core" }
+serde_json = "1"
