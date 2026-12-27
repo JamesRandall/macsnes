@@ -107,6 +107,12 @@ public final class DAPServer: @unchecked Sendable {
         }
     }
 
+    /// Paused where it begins: in the app's window it'll have been running since it was opened.
+    private func fromTheStart() throws {
+        try machine.setPaused()
+        _ = try command("power_cycle")
+    }
+
     private func goToEntry() {
         work.async { [self] in
             // (It's just been switched on, so it's there already.)
@@ -157,7 +163,7 @@ public final class DAPServer: @unchecked Sendable {
             guard let p = a["program"] as? String else { throw SNESError("The launch configuration needs a “program”: 65816 source, or a ROM.") }
             _ = try machine.open(p, region: a["region"] as? String ?? "auto")
             launched = a
-            try machine.setPaused()
+            try fromTheStart()
             if let s = a["symbols"] as? String { _ = try command("load_symbols", ["path": s]) }
             stopOnEntry = a["stopOnEntry"] as? Bool ?? false
             return [:]
@@ -172,7 +178,7 @@ public final class DAPServer: @unchecked Sendable {
             let wanted = asked
             if let l = (a["arguments"] as? Object) ?? launched, let p = l["program"] as? String {
                 _ = try machine.open(p, region: l["region"] as? String ?? "auto")
-                try machine.setPaused()
+                try fromTheStart()
                 if let s = l["symbols"] as? String { _ = try command("load_symbols", ["path": s]) }
                 bySource = [:]
                 for (k, v) in wanted { _ = try replace(k, v) }

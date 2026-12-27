@@ -195,7 +195,9 @@ final class EmulatorHost: @unchecked Sendable {
                 }
                 s.input(port: port, p)
             }
-            if s.now < last { last = s.now }
+            // (A state that's been loaded, or a rewind, is a jump: not time to be waited for.)
+            measured.cycles = measured.cycles &+ (s.now &- last)
+            last = s.now
             let before = s.now
             var budget: UInt64 = 400_000
             condition.lock(); let run = agentRun; condition.unlock()

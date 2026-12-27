@@ -41,6 +41,28 @@ enum SelfTest {
         v as? ConsoleMTKView ?? v.subviews.lazy.compactMap { television(in: $0) }.first
     }
 
+    /// A state from further on is somewhere to go at once, not time to wait for.
+    private static func loadsLaterStates(_ h: EmulatorHost) async {
+        let hz = UInt64(h.hz)
+        guard let (late, then) = try? h.ask({ s -> (Data, UInt64) in
+            let early = s.saveState(), end = s.now + 5 * hz
+            while s.now < end { _ = s.run(clocks: hz / 50) }
+            let late = (s.saveState(), s.now)
+            try s.loadState(early)
+            return late
+        }) else { return check("keeps a state from further on", false) }
+        await wait(0.3)
+        try? h.ask { try $0.loadState(late) }
+        check("goes on at once from a later state", await until(1) { h.published.now > then + hz / 5 }, "\((Double(h.published.now) - Double(then)) / Double(hz)) s on")
+    }
+
+    private static func press(_ code: UInt16, _ character: Int, shift: Bool = false, in id: Windows.ID) {
+        guard let w = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(id.rawValue) == true && $0.isVisible }) else { return check("there's a window for the key", false, id.rawValue) }
+        if !w.isKeyWindow { w.makeKeyAndOrderFront(nil) }
+        let c = String(UnicodeScalar(UInt32(character))!)
+        if let e = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: shift ? [.function, .shift] : .function, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, characters: c, charactersIgnoringModifiers: c, isARepeat: false, keyCode: code) { NSApp.postEvent(e, atStart: false) }
+    }
+
     static func start() {
         Task {
             await run()
@@ -67,6 +89,7 @@ enum SelfTest {
         check("runs", await until(5) { Double(h.published.now) > h.hz })
         await wait(3)
         check("at the right speed", abs(h.published.speed - 1) < 0.05, "\(h.published.speed)")
+        await loadsLaterStates(h)
         m.toggleSpeed()
         await wait(2)
         check("full speed is faster", h.published.speed > 2, "\(h.published.speed)")
@@ -233,9 +256,19 @@ enum SelfTest {
         check("and registers", d.main.count == 8 && d.sound.count == 6 && d.flags.count == 8, d.flags)
         d.step("into")
         check("steps", await until(2) { m.paused && d.pc != pc }, hexa(d.pc))
+        let next = d.pc
         await wait(0.3)
         d.goBack("back")
         check("steps back", await until(2) { d.pc == pc }, "\(hexa(d.pc)) and \(hexa(pc))")
+        await wait(0.3)
+        // By their keys, which only differ by Shift. (Not with the screen locked, when the app can't come to the front.)
+        NSApp.activate()
+        await wait(0.3)
+        press(98, NSF7FunctionKey, in: .debugger)
+        check("F7 steps into", await until(2) { m.paused && d.pc == next }, "\(hexa(d.pc)) and \(hexa(next)), \(NSApp.isActive ? "in front" : "not in front")")
+        await wait(0.3)
+        press(98, NSF7FunctionKey, shift: true, in: .debugger)
+        check("and ⇧F7 back", await until(2) { m.paused && d.pc == pc }, "\(hexa(d.pc)) and \(hexa(pc))")
         await wait(0.3)
         d.run("add_breakpoint", ["kind": "interrupt", "source": "nmi"])
         m.resume()

@@ -151,12 +151,12 @@ struct MachineCommands: Commands {
             Divider()
             Group {
                 Button("Step Over") { machine.debugger.step("over") }.keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF6FunctionKey)!)), modifiers: [])
-                Button("Step Into") { machine.debugger.step("into") }.keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF7FunctionKey)!)), modifiers: [])
+                Button("Step Into") { machine.debugger.f7(back: false) }.keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF7FunctionKey)!)), modifiers: [])
                 Button("Step Out") { machine.debugger.step("out") }.keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF8FunctionKey)!)), modifiers: [])
                 Button("Next Frame") { machine.debugger.step("frame") }.keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF9FunctionKey)!)), modifiers: [])
                 Divider()
-                Button("Step Back") { machine.debugger.goBack("back") }.keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF7FunctionKey)!)), modifiers: .shift)
-                Button("Run Backwards to Breakpoint") { machine.debugger.goBack("reverse_continue") }.keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF5FunctionKey)!)), modifiers: .shift)
+                Button("Step Back") { machine.debugger.f7(back: true) }.keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF7FunctionKey)!)), modifiers: .shift)
+                Button("Run Backwards to Breakpoint") { machine.debugger.shiftF5() }.keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF5FunctionKey)!)), modifiers: .shift)
                 Divider()
                 Button("Load Symbols…") { machine.debugger.loadSymbols() }
             }.disabled(!machine.isOn)
