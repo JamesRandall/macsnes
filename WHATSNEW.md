@@ -1,5 +1,12 @@
 <!-- Each release's notes: Help > What's New, and Sparkle's update window. -->
 
+## 0.1.1 — December 2026
+
+- Loading a saved state from later on no longer freezes the window.
+- An AI agent, or an editor, that goes before it’s been answered no longer ends the app.
+- Debugging a program from VS Code in the app’s window now stops at breakpoints right at its beginning, instead of running past them.
+- In the debugger, F7 always steps forwards and ⇧F7 always steps back. macOS could take one for the other.
+
 ## 0.1 — December 2026
 
 The first MacSNES.
