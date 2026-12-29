@@ -80,7 +80,7 @@ MACSNES_SELFTEST=FOLDER build/MacSNES.app/Contents/MacOS/MacSNES
 
 The last goes through the app's windows, and leaves pictures and `results.txt` in the folder. It keeps its settings and files apart from yours.
 
-The core's own tests cover stepping and going back, states, breakpoints, DMA, cartridges and controllers. Besides those, it passes the SingleStepTests for the 65816 and the SPC700 (up to 100,000 cases for each instruction). Of the 156 pictures that come with Peter Lemon's SNES test programs, 112 come out identical; most of the others are of things that move or need a button pressed, and a few haven't been explained. No commercial games have been tried yet, and the sound hasn't been compared with a real console's.
+The core's own tests cover stepping and going back, states, breakpoints, DMA, cartridges and controllers. Besides those, it passes the SingleStepTests for the 65816 and the SPC700 (up to 100,000 cases for each instruction). Of the 156 pictures that come with Peter Lemon's SNES test programs, 112 come out identical; most of the others are of things that move or need a button pressed, and a few haven't been explained.
 
 ## What it doesn't do yet
 
