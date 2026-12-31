@@ -62,7 +62,7 @@ In `Apps/MacSNES/Linux`:
 ## What's different from the Mac
 
 - **Shortcuts** use Ctrl where the Mac uses ⌘: Ctrl+O, Ctrl+P, and so on (menu ▸ Keyboard Shortcuts). Hardware is Ctrl+Shift+H.
-- **Updates.** There's no Sparkle: Check for Updates asks GitHub for the latest release and, if it's newer, offers its page.
+- **Updates.** There's no Sparkle, and nothing installs itself. Once a day the app asks GitHub for the latest release, and shows a notification if it's newer, which opens its page; Settings ▸ General turns that off. Check for Updates asks there and then.
 - **The mouse.** Click the picture and it's the console's, until Esc, as on the Mac. But GTK can't hold the pointer still, so it stops at the edge of the picture: leave, and come back in from the other side.
 - **Files.** Files opens `.sfc`, `.smc` and `.swc` with MacSNES. A `.fig` is a drawing to other programs, so open those from MacSNES, or drop them on its window.
 - The console's toolbar can't be rearranged.
