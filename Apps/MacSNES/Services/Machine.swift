@@ -1,8 +1,11 @@
-import AppKit
+import Foundation
+import Observation
 import SNESAgent
 import SNESKit
+#if os(macOS)
+import AppKit
 import SwiftUI
-import UniformTypeIdentifiers
+#endif
 
 /// The console in the window: what the menus, toolbar, library and agents
 /// all work.
@@ -82,7 +85,7 @@ final class Machine {
         timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in MainActor.assumeIsolated { Machine.shared.tick() } }
         GameLibrary.shared.played(u)
         settings.remember(u)
-        if !Included.all.contains(where: { $0.url?.path == u.path }) { NSDocumentController.shared.noteNewRecentDocumentURL(u) }
+        if !Included.all.contains(where: { $0.url?.path == u.path }) { Platform.noteRecent(u) }
         debugger.changed(follow: true)
     }
 
@@ -146,10 +149,7 @@ final class Machine {
     }
 
     func openCartridge() {
-        let p = NSOpenPanel()
-        p.allowedContentTypes = (Self.romTypes + Self.sourceTypes + [Self.stateType]).compactMap { UTType(filenameExtension: $0) }
-        p.message = "Choose a ROM, or a program’s source"
-        if p.runModal() == .OK, let u = p.url { open(u) }
+        Platform.choose(Self.romTypes + Self.sourceTypes + [Self.stateType], "Choose a ROM, or a program’s source") { [self] u in open(u) }
     }
 
     func eject() { switchOff() }
@@ -250,14 +250,10 @@ final class Machine {
         self.do { try loadState(quickURL(slot)); say("Loaded") }
     }
     func saveStateAs() {
-        let p = NSSavePanel()
-        p.nameFieldStringValue = "\(title).\(Self.stateType)"
-        if p.runModal() == .OK, let u = p.url { self.do { try saveState(u) } }
+        Platform.save(as: "\(title).\(Self.stateType)") { [self] u in self.do { try saveState(u) } }
     }
     func loadStateFrom() {
-        let p = NSOpenPanel()
-        p.allowedContentTypes = [UTType(filenameExtension: Self.stateType)].compactMap(\.self)
-        if p.runModal() == .OK, let u = p.url { self.do { try loadState(u) } }
+        Platform.choose([Self.stateType]) { [self] u in self.do { try loadState(u) } }
     }
 
     // MARK: What the cartridge keeps
@@ -270,23 +266,20 @@ final class Machine {
     }
     func exportRAM() {
         guard let h = host, let c = cartridge else { return }
-        let p = NSSavePanel()
-        p.nameFieldStringValue = c.key + ".srm"
-        if p.runModal() == .OK, let u = p.url { self.do { try h.ask { $0.ram }.write(to: u) } }
+        Platform.save(as: c.key + ".srm") { [self] u in self.do { try h.ask { $0.ram }.write(to: u) } }
     }
     func importRAM() {
         guard let h = host else { return }
-        let p = NSOpenPanel()
-        p.message = "Choose a saved game: a .srm file from this or another emulator"
-        guard p.runModal() == .OK, let u = p.url else { return }
-        self.do {
-            let d = try Data(contentsOf: u)
-            try h.ask { s in
-                guard s.loadRAM(d) else { throw SNESError("This cartridge has nowhere to put it.") }
-                try s.command("reset")
+        Platform.choose([], "Choose a saved game: a .srm file from this or another emulator") { [self] u in
+            self.do {
+                let d = try Data(contentsOf: u)
+                try h.ask { s in
+                    guard s.loadRAM(d) else { throw SNESError("This cartridge has nowhere to put it.") }
+                    try s.command("reset")
+                }
+                resume()
+                say("Loaded, and reset")
             }
-            resume()
-            say("Loaded, and reset")
         }
     }
     func clearRAM() { self.do { try host?.ask { _ = try $0.command("clear_ram") }; resume(); say("Cleared, and off and on again") } }
@@ -306,8 +299,7 @@ final class Machine {
     }
     func copyScreenshot() {
         guard let i = host?.published.picture.television else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.writeObjects([NSImage(cgImage: i, size: .zero)])
+        Platform.copy(i)
         say("Copied")
     }
     func toggleRecording() {
@@ -329,6 +321,7 @@ final class Machine {
 @MainActor
 enum Windows {
     enum ID: String { case welcome, console, library, debugger, video = "video-memory", chips, cartridge, agentSetup = "mcp-setup", agentLog = "mcp-log", whatsNew = "whats-new" }
+    #if os(macOS)
     static var action: OpenWindowAction?
     static var dismiss: DismissWindowAction?
     static func adopt(_ open: OpenWindowAction, _ dismiss: DismissWindowAction) {
@@ -340,4 +333,5 @@ enum Windows {
         action?(id: id.rawValue)
         NSApp.activate()
     }
+    #endif
 }

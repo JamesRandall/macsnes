@@ -1,7 +1,7 @@
 import Foundation
+import Observation
 import SNESAgent
 import SNESKit
-import SwiftUI
 
 /// What agents have done here.
 @MainActor @Observable

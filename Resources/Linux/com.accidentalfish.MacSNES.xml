@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The files MacSNES opens, for the desktop's file manager. (The ROMs' type is the desktop's own already, but for .swc. A .fig is a drawing to other programs, so that's left alone.) -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/vnd.nintendo.snes.rom">
+    <comment>Super NES ROM</comment>
+    <glob pattern="*.sfc"/>
+    <glob pattern="*.smc"/>
+    <glob pattern="*.swc"/>
+  </mime-type>
+  <mime-type type="application/x-macsnes-state">
+    <comment>MacSNES save state</comment>
+    <generic-icon name="application-x-generic"/>
+    <glob pattern="*.macsnesstate"/>
+  </mime-type>
+</mime-info>

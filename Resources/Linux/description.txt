@@ -1,0 +1,5 @@
+Description: Super Nintendo emulator
+ MacSNES emulates the Super Nintendo, with SuperFX, SA-1 and DSP-1
+ cartridges too. It has a game library, save states and rewind, a debugger
+ that steps backwards, windows that look inside the hardware, and an MCP
+ server for AI agents (macsnes-mcp).

@@ -12,6 +12,11 @@ const bundleID = "com.accidentalfish.macsnes";
 function findServer() {
   const set = vscode.workspace.getConfiguration("macsnes").get("server");
   if (set) return Promise.resolve(set);
+  if (process.platform === "linux") {
+    const places = [path.join(process.env.HOME || "", ".local/bin"), ...(process.env.PATH || "").split(path.delimiter), "/usr/bin"];
+    const found = places.map((p) => path.join(p, "macsnes-mcp")).find((p) => fs.existsSync(p));
+    return found ? Promise.resolve(found) : Promise.reject(new Error("MacSNES isn't installed. Install it, or set the server setting to where macsnes-mcp is."));
+  }
   return new Promise((resolve, reject) => {
     execFile("mdfind", [`kMDItemCFBundleIdentifier == "${bundleID}"`], (error, out) => {
       const apps = ["/Applications/MacSNES.app", ...(out || "").split("\n").filter(Boolean)];

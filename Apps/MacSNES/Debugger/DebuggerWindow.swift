@@ -382,7 +382,7 @@ private struct RegisterGrid: View {
                     .help(r.bits == 16 ? "\(r.value), or \(Int16(truncatingIfNeeded: r.value))" : "\(r.value)")
                     .onTapGesture(count: 2) { if editable { text = "$" + hexa(r.value); editing = r.name } }
                     .contextMenu {
-                        Button("Show in Memory") { d.memoryTop = r.value & ~15 }
+                        Button("Show in Memory") { d.space = d.sound.contains { $0.name == r.name } ? "sound" : "cpu"; d.memoryTop = r.value & ~15 }
                         Button("Show in Disassembly") { d.look(at: r.value) }
                         if editable { Button("Change…") { text = "$" + hexa(r.value); editing = r.name } }
                     }
